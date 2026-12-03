@@ -4,16 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>GeoInversión Cuenca | Análisis de Terrenos</title>
-    <!-- Leaflet CSS para el Mapa Interactivo -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <!-- Google Fonts -->
+    <!-- Leaflet CSS desde Cloudflare CDN (más compatible con redes educativas) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
             --bg-main: #f4f6f9;
             --card-bg: #ffffff;
             --primary: #2b4c7e;
-            --secondary: #567ebb;
             --text-dark: #1e293b;
             --text-muted: #64748b;
             --border: #e2e8f0;
@@ -26,7 +24,6 @@
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
         body { background-color: var(--bg-main); color: var(--text-dark); line-height: 1.5; }
 
-        /* Header estilo Data Studio */
         header {
             background: linear-gradient(135deg, #1e3a5f 0%, #2b4c7e 100%);
             color: white;
@@ -49,10 +46,8 @@
             border: 1px solid rgba(255,255,255,0.3);
         }
 
-        /* Contenedor Principal */
         .container { max-width: 1400px; margin: 1.5rem auto; padding: 0 1.5rem; }
 
-        /* Tarjetas KPI Superiores */
         .kpi-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -70,7 +65,6 @@
         .kpi-value { font-size: 1.55rem; font-weight: 700; color: var(--primary); margin-top: 0.3rem; }
         .kpi-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 0.2rem; }
 
-        /* Sección Central: Mapa + Panel de Diagnóstico */
         .main-grid {
             display: grid;
             grid-template-columns: 1.25fr 1fr;
@@ -97,9 +91,8 @@
             background: #fafbfc;
         }
         .panel-header h2 { font-size: 1.05rem; font-weight: 700; color: var(--text-dark); }
-        #map { height: 530px; width: 100%; z-index: 1; }
+        #map { height: 530px; width: 100%; z-index: 1; background: #e8eef5; }
 
-        /* Panel Derecho de Detalle de Parroquia */
         .detail-body { padding: 1.3rem; overflow-y: auto; flex: 1; }
         .parroquia-title-row {
             display: flex;
@@ -152,7 +145,6 @@
             font-size: 0.84rem;
         }
 
-        /* Leyenda del Mapa */
         .legend-bar {
             display: flex;
             flex-wrap: wrap;
@@ -167,22 +159,17 @@
             align-items: center;
             gap: 5px;
             cursor: pointer;
-            padding: 3px 8px;
+            padding: 4px 10px;
             border-radius: 12px;
-            border: 1px solid #e2e8f0;
+            border: 1px solid #cbd5e1;
             background: white;
+            font-weight: 600;
         }
         .legend-item:hover { background: #f1f5f9; }
         .color-dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
 
-        /* Tabla de Opciones */
-        .filters-row {
-            display: flex;
-            gap: 0.8rem;
-            flex-wrap: wrap;
-            align-items: center;
-        }
-        select, input {
+        .filters-row { display: flex; gap: 0.8rem; flex-wrap: wrap; align-items: center; }
+        select {
             padding: 0.45rem 0.8rem;
             border: 1px solid var(--border);
             border-radius: 6px;
@@ -203,21 +190,12 @@
         }
         tbody td { padding: 0.65rem 1rem; border-bottom: 1px solid var(--border); }
         tbody tr:hover { background: #f8fafc; }
-        .tag {
-            padding: 2px 8px;
-            border-radius: 10px;
-            font-size: 0.75rem;
-            font-weight: 600;
-        }
+        .tag { padding: 2px 8px; border-radius: 10px; font-size: 0.75rem; font-weight: 600; }
         .tag-si { background: #dcfce7; color: #166534; }
         .tag-no { background: #fee2e2; color: #991b1b; }
         .tag-urb { background: #e0e7ff; color: #3730a3; }
         .tag-rur { background: #fef3c7; color: #92400e; }
-        .btn-link {
-            color: var(--primary);
-            text-decoration: none;
-            font-weight: 600;
-        }
+        .btn-link { color: var(--primary); text-decoration: none; font-weight: 600; }
         .btn-link:hover { text-decoration: underline; }
     </style>
 </head>
@@ -232,31 +210,29 @@
 </header>
 
 <div class="container">
-    <!-- KPIs Globales -->
     <div class="kpi-grid">
         <div class="kpi-card">
             <div class="kpi-title">Total Terrenos Analizados</div>
-            <div class="kpi-value" id="kpi-total">195</div>
+            <div class="kpi-value">195</div>
             <div class="kpi-sub">En 7 zonas del estudio</div>
         </div>
         <div class="kpi-card">
             <div class="kpi-title">Precio Promedio / m²</div>
-            <div class="kpi-value" id="kpi-vm2">$203.28</div>
+            <div class="kpi-value">$203.28</div>
             <div class="kpi-sub">Rango: $3.28 – $1,597.80 / m²</div>
         </div>
         <div class="kpi-card">
             <div class="kpi-title">Metraje Promedio</div>
-            <div class="kpi-value" id="kpi-metraje">3,622 m²</div>
+            <div class="kpi-value">3,622 m²</div>
             <div class="kpi-sub">Mediana general: 1,400 m²</div>
         </div>
         <div class="kpi-card">
             <div class="kpi-title">Cobertura Servicios Básicos</div>
-            <div class="kpi-value" id="kpi-servicios">79.0%</div>
+            <div class="kpi-value">79.0%</div>
             <div class="kpi-sub">154 de 195 predios con servicios</div>
         </div>
     </div>
 
-    <!-- Mapa + Panel Interactivo -->
     <div class="main-grid">
         <div class="panel">
             <div class="panel-header">
@@ -272,13 +248,10 @@
                 <h2>Diagnóstico de Inversión por Parroquia</h2>
                 <span style="font-size: 0.78rem; color: var(--text-muted);">Variables del Excel</span>
             </div>
-            <div class="detail-body" id="detail-panel">
-                <!-- Se llena dinámicamente con JS -->
-            </div>
+            <div class="detail-body" id="detail-panel"></div>
         </div>
     </div>
 
-    <!-- Tabla de Valores -->
     <div class="panel">
         <div class="panel-header">
             <h2>Tabla de Opciones Disponibles (<span id="count-rows">195</span> predios)</h2>
@@ -327,14 +300,13 @@
     </div>
 </div>
 
-<!-- Leaflet JS -->
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<!-- Leaflet JS desde Cloudflare CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
-// 1. ANÁLISIS RESUMIDO POR PARROQUIA (Calculado directamente de tu Excel TERRENOSFINAL4)
 const parroquiasInfo = {
     "El Batan": {
         nombre: "El Batán (Parroquia Urbana)",
-        color: "#FFB3BA", // Rojo pastel
+        color: "#FFB3BA",
         coords: [[-2.905, -79.032], [-2.896, -79.028], [-2.895, -79.015], [-2.906, -79.014], [-2.911, -79.024]],
         center: [-2.902, -79.022],
         n: 20,
@@ -349,20 +321,13 @@ const parroquiasInfo = {
         topografia: "95% Plano (19/20)",
         nivel: "ALTA (Ideal Desarrollo Urbano / Comercial)",
         claseBadge: "rec-alta",
-        pros: [
-            "Ubicación céntrica estratégica y máxima plusvalía urbana.",
-            "95% de los terrenos son planos, reduciendo costos de cimentación.",
-            "Alta cobertura de alcantarillado (85%)."
-        ],
-        contras: [
-            "Costo por m² más elevado de toda la base ($741/m² promedio).",
-            "Metrajes reducidos (mediana de 418 m²)."
-        ],
+        pros: ["Ubicación céntrica estratégica y máxima plusvalía urbana.", "95% de los terrenos son planos, reduciendo costos de cimentación.", "Alta cobertura de alcantarillado (85%)."],
+        contras: ["Costo por m² más elevado de toda la base ($741/m² promedio).", "Metrajes reducidos (mediana de 418 m²)."],
         veredicto: "Recomendada si buscas construir vivienda urbana, departamentos o locales comerciales con retorno rápido y mínima preparación de suelo."
     },
     "San Joaquin": {
         nombre: "San Joaquín",
-        color: "#BAE1FF", // Azul pastel
+        color: "#BAE1FF",
         coords: [[-2.905, -79.095], [-2.885, -79.075], [-2.890, -79.045], [-2.912, -79.045], [-2.918, -79.075]],
         center: [-2.901, -79.068],
         n: 35,
@@ -377,20 +342,13 @@ const parroquiasInfo = {
         topografia: "63% Plano (22/35)",
         nivel: "ALTA (Mejor Equilibrio Precio / Servicios)",
         claseBadge: "rec-alta",
-        pros: [
-            "Excelente cobertura de servicios básicos (89%) y alcantarillado (86%) pese a ser mayormente rural.",
-            "Cercanía inmediata al casco urbano de Cuenca con precio/m² 4 veces menor que El Batán.",
-            "Alta disponibilidad de lotes medianos y grandes."
-        ],
-        contras: [
-            "37% de los terrenos presentan topografía irregular.",
-            "Alta dispersión de precios según cercanía a vías principales."
-        ],
+        pros: ["Excelente cobertura de servicios básicos (89%) y alcantarillado (86%).", "Cercanía inmediata al casco urbano con precio/m² 4 veces menor que El Batán.", "Alta disponibilidad de lotes medianos y grandes."],
+        contras: ["37% de los terrenos presentan topografía irregular.", "Alta dispersión de precios según cercanía a vías principales."],
         veredicto: "La opción más equilibrada para vivienda campestre o proyectos residenciales cerca de la ciudad sin sacrificar servicios básicos."
     },
     "Ricaurte": {
         nombre: "Ricaurte",
-        color: "#BAFFC9", // Verde menta pastel
+        color: "#BAFFC9",
         coords: [[-2.875, -78.985], [-2.850, -78.965], [-2.855, -78.935], [-2.882, -78.940], [-2.885, -78.970]],
         center: [-2.868, -78.960],
         n: 30,
@@ -405,20 +363,13 @@ const parroquiasInfo = {
         topografia: "70% Plano (21/30)",
         nivel: "ALTA (Fuerte Crecimiento Residencial)",
         claseBadge: "rec-alta",
-        pros: [
-            "70% de terrenos planos con amplios metrajes (mediana de 1,600 m²).",
-            "Zona de alta expansión inmobiliaria al norte de Cuenca.",
-            "Precio por m² competitivo ($219.29 promedio; mediana $170.73)."
-        ],
-        contras: [
-            "40% de los predios analizados aún carecen de alcantarillado.",
-            "30% no cuenta con todos los servicios básicos instalados."
-        ],
+        pros: ["70% de terrenos planos con amplios metrajes (mediana de 1,600 m²).", "Zona de alta expansión inmobiliaria al norte de Cuenca.", "Precio por m² competitivo ($219.29 promedio; mediana $170.73)."],
+        contras: ["40% de los predios analizados aún carecen de alcantarillado.", "30% no cuenta con todos los servicios básicos instalados."],
         veredicto: "Muy recomendable para lotizaciones o casas amplias; solo verifica que el lote específico tenga factibilidad de alcantarillado."
     },
     "Tarqui": {
         nombre: "Tarqui",
-        color: "#FFFFBA", // Amarillo pastel
+        color: "#FFFFBA",
         coords: [[-2.995, -79.085], [-2.965, -79.055], [-2.975, -79.015], [-3.015, -79.020], [-3.025, -79.065]],
         center: [-2.995, -79.048],
         n: 30,
@@ -433,20 +384,13 @@ const parroquiasInfo = {
         topografia: "53% Plano (16/30)",
         nivel: "ALTA (Mejor Costo/m² con Servicios)",
         claseBadge: "rec-alta",
-        pros: [
-            "Segundo precio por m² más económico ($45.87/m²) y los metrajes más grandes del estudio.",
-            "Sorprendente cobertura de servicios básicos (97%) y alcantarillado (87%).",
-            "Más de la mitad de los lotes (53%) son planos."
-        ],
-        contras: [
-            "100% zona rural, mayor distancia al centro financiero de Cuenca.",
-            "47% de terrenos con topografía irregular."
-        ],
+        pros: ["Segundo precio por m² más económico ($45.87/m²) y los metrajes más grandes.", "Sorprendente cobertura de servicios básicos (97%) y alcantarillado (87%).", "Más de la mitad de los lotes (53%) son planos."],
+        contras: ["100% zona rural, mayor distancia al centro financiero de Cuenca.", "47% de terrenos con topografía irregular."],
         veredicto: "La mejor alternativa si buscas grandes extensiones, quintas o inversión a mediano plazo a bajo costo por metro cuadrado y con servicios."
     },
     "El Valle": {
         nombre: "El Valle",
-        color: "#E0BBE4", // Lavanda pastel
+        color: "#E0BBE4",
         coords: [[-2.945, -78.985], [-2.925, -78.960], [-2.935, -78.925], [-2.965, -78.930], [-2.968, -78.968]],
         center: [-2.947, -78.954],
         n: 30,
@@ -461,19 +405,13 @@ const parroquiasInfo = {
         topografia: "37% Plano / 63% Irregular",
         nivel: "MEDIA-ALTA (Presupuesto Accesible)",
         claseBadge: "rec-media",
-        pros: [
-            "Inversión total muy accesible (mediana de $97,000 por lotes de ~1,556 m²).",
-            "Buena cobertura de servicios básicos y alcantarillado (77% en ambos)."
-        ],
-        contras: [
-            "63% de los terrenos son irregulares (requiere gasto en muros o nivelación).",
-            "100% entorno rural."
-        ],
+        pros: ["Inversión total muy accesible (mediana de $97,000 por lotes de ~1,556 m²).", "Buena cobertura de servicios básicos y alcantarillado (77% en ambos)."],
+        contras: ["63% de los terrenos son irregulares (requiere gasto en muros o nivelación).", "100% entorno rural."],
         veredicto: "Excelente opción económica cerca del sur-este de Cuenca si priorizas presupuesto bajo y no te importa trabajar en terreno inclinado."
     },
     "Turi": {
         nombre: "Turi",
-        color: "#FFDFBA", // Durazno pastel
+        color: "#FFDFBA",
         coords: [[-2.938, -79.035], [-2.918, -79.015], [-2.922, -78.990], [-2.945, -78.992], [-2.950, -79.020]],
         center: [-2.934, -79.010],
         n: 20,
@@ -488,19 +426,13 @@ const parroquiasInfo = {
         topografia: "45% Plano / 55% Irregular",
         nivel: "MEDIA (Atractivo Turístico, Baja Infraestructura)",
         claseBadge: "rec-media",
-        pros: [
-            "Mediana de inversión muy baja ($79,500) con alta plusvalía turística y vistas panorámicas.",
-            "Cercanía rápida a la zona urbana sur de Cuenca."
-        ],
-        contras: [
-            "Solo 25% tiene alcantarillado (el más bajo del estudio; requiere pozo séptico).",
-            "55% presenta topografía irregular."
-        ],
+        pros: ["Mediana de inversión muy baja ($79,500) con alta plusvalía turística y vistas.", "Cercanía rápida a la zona urbana sur de Cuenca."],
+        contras: ["Solo 25% tiene alcantarillado (requiere pozo séptico).", "55% presenta topografía irregular."],
         veredicto: "Recomendable para proyectos turísticos, cabañas o vivienda con vista, contemplando presupuesto adicional para biodigestor y cimentación."
     },
     "Santa Isabel": {
-        nombre: "Santa Isabel (Cantón vecino - Valle de Yunguilla)",
-        color: "#B5EAD7", // Aguamarina pastel
+        nombre: "Santa Isabel (Cantón vecino - Yunguilla)",
+        color: "#B5EAD7",
         coords: [[-3.265, -79.345], [-3.235, -79.310], [-3.250, -79.275], [-3.290, -79.285], [-3.295, -79.325]],
         center: [-3.267, -79.308],
         n: 30,
@@ -515,152 +447,145 @@ const parroquiasInfo = {
         topografia: "53% Plano (16/30)",
         nivel: "MEDIA (Clima Cálido / Vacacional)",
         claseBadge: "rec-media",
-        pros: [
-            "El precio por m² ($43.64) y ticket total ($52,285 mediana) más bajos de toda la base.",
-            "Clima cálido subtropical ideal para vacacionar y agricultura."
-        ],
-        contras: [
-            "Ubicado fuera del cantón Cuenca (a ~1 hora de distancia).",
-            "57% de los predios no cuenta con alcantarillado."
-        ],
-        veredicto: "Ideal exclusivamente para casa vacacional, retiro de fin de semana o producción agrícola; no apto para vivienda diaria si trabajas en Cuenca."
+        pros: ["El precio por m² ($43.64) y ticket total ($52,285 mediana) más bajos.", "Clima cálido subtropical ideal para vacacionar y agricultura."],
+        contras: ["Ubicado fuera del cantón Cuenca (a ~1 hora de distancia).", "57% de los predios no cuenta con alcantarillado."],
+        veredicto: "Ideal exclusivamente para casa vacacional, retiro de fin de semana o producción agrícola."
     }
 };
 
-// 2. BASE DE DATOS COMPLETA (195 REGISTROS DEL EXCEL)
 const terrenosData = [
-  {id:1,m:1305,v:650000,z:"Urbano",a:"Si",s:"Si",t:"Plano",p:"El Batan",vm2:498.08,u:"https://casas.mitula.ec/adform/24301-256-7134-49754ad1522b-8156-19ad10c-dfd7?page=1&pos=0&t_sec=1&t_pvid=8363192c-319e-447d-be3c-5a75c4df67e5&hd=false"},
-  {id:2,m:985,v:270000,z:"Urbano",a:"No",s:"No",t:"Plano",p:"El Batan",vm2:274.11,u:"https://casas.mitula.ec/adform/24301-256-7134-49754ad1522b-8156-19ad10c-dfd7?page=1&pos=0&t_sec=1&t_pvid=8363192c-319e-447d-be3c-5a75c4df67e5&hd=false"},
+  {id:1,m:1305,v:650000,z:"Urbano",a:"Si",s:"Si",t:"Plano",p:"El Batan",vm2:498.08,u:"https://casas.mitula.ec/adform/24301-256-7134-49754ad1522b-8156-19ad10c-dfd7"},
+  {id:2,m:985,v:270000,z:"Urbano",a:"No",s:"No",t:"Plano",p:"El Batan",vm2:274.11,u:"https://casas.mitula.ec/adform/24301-256-7134-49754ad1522b-8156-19ad10c-dfd7"},
   {id:3,m:1640,v:2620400,z:"Rural",a:"Si",s:"Si",t:"Plano",p:"Ricaurte",vm2:1597.8,u:"https://www.icasas.ec/propiedad/f9fe-a07a-66f9dace-52ee935977b-4fc6"},
-  {id:4,m:318,v:470000,z:"Urbano",a:"Si",s:"Si",t:"Plano",p:"El Batan",vm2:1477.99,u:"https://casas.trovit.com.ec/detail/46dc81a3-0a1d-3322-8ae5-2581facaa0e3?t_pvid=7ed5dd34-431e-46ad-afdc-0d1517182044&page=1&t_sec=1&pos=4&search_terms=bat%C3%A1n&origin=2&type=direct&trovit_type=10&search_terms=bat%C3%A1n"},
+  {id:4,m:318,v:470000,z:"Urbano",a:"Si",s:"Si",t:"Plano",p:"El Batan",vm2:1477.99,u:"https://casas.trovit.com.ec/detail/46dc81a3-0a1d-3322-8ae5-2581facaa0e3"},
   {id:5,m:150,v:195000,z:"Urbano",a:"Si",s:"Si",t:"Plano",p:"El Batan",vm2:1300,u:"https://www.plusvalia.com/venta/inmuebles/azuay/cuenca/el-batan"},
-  {id:6,m:283,v:350000,z:"Urbano",a:"Si",s:"Si",t:"Plano",p:"El Batan",vm2:1236.75,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-casa-el-batan-147253188.html?n_src=Listado&n_pg=1&n_pos=15"},
-  {id:7,m:985,v:1000000,z:"Urbano",a:"Si",s:"No",t:"Plano",p:"El Batan",vm2:1015.23,u:"https://www.plusvalia.com/venta/inmuebles/azuay/cuenca/el-batan"},
-  {id:8,m:2940,v:2940000,z:"Urbano",a:"Si",s:"Si",t:"Plano",p:"El Batan",vm2:1000,u:"https://www.properati.com.ec/detalle/14032-32-e22c-73e97a495bd6-19ab6cc-8b19-75f1"},
-  {id:9,m:700,v:685000,z:"Urbano",a:"Si",s:"Si",t:"Plano",p:"El Batan",vm2:978.57,u:"https://www.properati.com.ec/detalle/14032-32-a1-62357b9e59a0-19866bb-8057-70bc"},
-  {id:10,m:396,v:380000,z:"Urbano",a:"Si",s:"Si",t:"Plano",p:"El Batan",vm2:959.6,u:"https://www.plusvalia.com/venta/inmuebles/azuay/cuenca/el-batan"},
-  {id:11,m:152,v:143000,z:"Urbano",a:"Si",s:"Si",t:"Plano",p:"El Batan",vm2:940.79,u:"https://www.plusvalia.com/venta/inmuebles/azuay/cuenca/el-batan"},
-  {id:12,m:147,v:135000,z:"Urbano",a:"Si",s:"Si",t:"Plano",p:"El Batan",vm2:918.37,u:"https://www.plusvalia.com/venta/inmuebles/azuay/cuenca/el-batan"},
-  {id:13,m:294,v:230000,z:"Urbano",a:"Si",s:"Si",t:"Plano",p:"El Batan",vm2:782.31,u:"https://www.facebook.com/groups/gringo.cuenca/posts/2157998864607089/"},
-  {id:14,m:248,v:190000,z:"Urbano",a:"Si",s:"Si",t:"Plano",p:"El Batan",vm2:766.13,u:"https://www.facebook.com/groups/277624679619101/posts/1936374157077470/"},
-  {id:15,m:440,v:295000,z:"Urbano",a:"Si",s:"Si",t:"Plano",p:"El Batan",vm2:670.45,u:"https://www.facebook.com/groups/277624679619101/posts/1936374157077470/"},
-  {id:16,m:320,v:190000,z:"Urbano",a:"No",s:"No",t:"Irregular",p:"El Batan",vm2:593.75,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-venta-terreno-en-el-batan-146787918.html"},
-  {id:17,m:350,v:180000,z:"Urbano",a:"Si",s:"Si",t:"Plano",p:"El Batan",vm2:514.29,u:"https://www.icasas.ec/propiedad/7992-a791-699438ae-1a1588707d6-6463"},
-  {id:18,m:220,v:125000,z:"Urbano",a:"Si",s:"No",t:"Plano",p:"El Batan",vm2:568.18,u:"https://www.properati.com.ec/detalle/14032-32-2785-08615c0c9801-19aa6dd-6506-2e86"},
-  {id:19,m:4495,v:1116000,z:"Rural",a:"No",s:"No",t:"Plano",p:"El Batan",vm2:248.28,u:"https://www.properati.com.ec/detalle/14032-32-88ba-4c36d25a2b20-1988d7c-bf00-3b27"},
-  {id:20,m:2200,v:420000,z:"Urbano",a:"Si",s:"Si",t:"Plano",p:"El Batan",vm2:191.12,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-venta-de-terreno-sector-el-batan-de-2.197.60m-146970096.html"},
   {id:21,m:5000,v:2249000,z:"Rural",a:"Si",s:"Si",t:"Plano",p:"Ricaurte",vm2:449.8,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-vendo-terreno-en-ricaurte-450-m2-146970079.html"},
-  {id:22,m:960,v:360000,z:"Rural",a:"Si",s:"Si",t:"Plano",p:"Ricaurte",vm2:375,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-venta-terreno-comercial-en-ricaurte-146419376.html"},
-  {id:23,m:1232,v:350000,z:"Urbano",a:"Si",s:"Si",t:"Plano",p:"Ricaurte",vm2:284.09,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-de-venta-hermoso-terreno-en-ricaurte-con-un-area-146585597.html"},
-  {id:24,m:497,v:140000,z:"Rural",a:"Si",s:"Si",t:"Plano",p:"Ricaurte",vm2:281.69,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-vendo-terreno-de-497-m2-de-topografia-plana-en-146414852.html"},
-  {id:25,m:1577,v:410020,z:"Rural",a:"Si",s:"Si",t:"Plano",p:"Ricaurte",vm2:260,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-en-ricaurte-cuenca-146503179.html"},
-  {id:26,m:1000,v:255000,z:"Urbano",a:"Si",s:"Si",t:"Plano",p:"Ricaurte",vm2:255,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-sector-el-arenal-ricaurte-cuenca-146970155.html"},
-  {id:27,m:5380,v:1291200,z:"Rural",a:"Si",s:"Si",t:"Plano",p:"Ricaurte",vm2:240,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-venta-de-terreno-en-ricaurte-5.380-m2-de-topografia-146787914.html"},
-  {id:28,m:769,v:180000,z:"Urbano",a:"Si",s:"Si",t:"Plano",p:"Ricaurte",vm2:234.07,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-sector-la-iglesia-de-ricaurte-146970116.html"},
-  {id:29,m:1022,v:215000,z:"Rural",a:"Si",s:"Si",t:"Plano",p:"Ricaurte",vm2:210.37,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-en-ricaurte-cuenca-146503178.html"},
-  {id:30,m:240,v:49000,z:"Rural",a:"Si",s:"Si",t:"Plano",p:"Ricaurte",vm2:204.17,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-en-ricaurte-cuenca-146503177.html"},
-  {id:31,m:1058,v:200000,z:"Rural",a:"Si",s:"Si",t:"Plano",p:"Ricaurte",vm2:189.04,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-en-ricaurte-cuenca-146503176.html"},
-  {id:32,m:960,v:180000,z:"Rural",a:"Si",s:"Si",t:"Plano",p:"Ricaurte",vm2:187.5,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-en-ricaurte-cuenca-146503175.html"},
-  {id:33,m:1577,v:283860,z:"Rural",a:"Si",s:"Si",t:"Plano",p:"Ricaurte",vm2:180,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-en-ricaurte-cuenca-146503174.html"},
-  {id:34,m:1400,v:174000,z:"Rural",a:"No",s:"No",t:"Plano",p:"Ricaurte",vm2:124.29,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-en-ricaurte-cuenca-146503173.html"},
-  {id:35,m:1624,v:262200,z:"Rural",a:"Si",s:"Si",t:"Plano",p:"Ricaurte",vm2:161.45,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-en-ricaurte-cuenca-146503172.html"},
-  {id:36,m:1200,v:180000,z:"Urbano",a:"Si",s:"Si",t:"Plano",p:"Ricaurte",vm2:150,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-en-ricaurte-cuenca-146503171.html"},
-  {id:37,m:3231,v:115000,z:"Rural",a:"No",s:"No",t:"Irregular",p:"Ricaurte",vm2:35.59,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-en-ricaurte-cuenca-146503170.html"},
-  {id:38,m:3500,v:395000,z:"Rural",a:"No",s:"Si",t:"Plano",p:"Ricaurte",vm2:112.86,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-en-ricaurte-cuenca-146503169.html"},
-  {id:39,m:9500,v:750000,z:"Rural",a:"No",s:"Si",t:"Irregular",p:"Ricaurte",vm2:78.95,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-en-ricaurte-cuenca-146503168.html"},
-  {id:40,m:2536,v:135000,z:"Rural",a:"No",s:"No",t:"Irregular",p:"Ricaurte",vm2:53.23,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-en-ricaurte-cuenca-146503167.html"},
-  {id:41,m:1200,v:105000,z:"Rural",a:"Si",s:"Si",t:"Plano",p:"Ricaurte",vm2:87.5,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-en-ricaurte-cuenca-146503166.html"},
-  {id:42,m:5356,v:450000,z:"Rural",a:"No",s:"Si",t:"Irregular",p:"Ricaurte",vm2:84.02,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-en-ricaurte-cuenca-146503165.html"},
-  {id:43,m:1800,v:135000,z:"Rural",a:"No",s:"Si",t:"Irregular",p:"Ricaurte",vm2:75,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-en-ricaurte-cuenca-146503164.html"},
-  {id:44,m:1022,v:65000,z:"Rural",a:"No",s:"Si",t:"Irregular",p:"Ricaurte",vm2:63.6,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-en-ricaurte-cuenca-146503163.html"},
-  {id:45,m:1740,v:97000,z:"Rural",a:"No",s:"No",t:"Irregular",p:"Ricaurte",vm2:55.75,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-en-ricaurte-cuenca-146503162.html"},
-  {id:46,m:1700,v:80000,z:"Rural",a:"No",s:"No",t:"Irregular",p:"Ricaurte",vm2:47.06,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-en-ricaurte-cuenca-146503161.html"},
-  {id:47,m:3640,v:150000,z:"Rural",a:"No",s:"No",t:"Irregular",p:"Ricaurte",vm2:41.21,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-en-ricaurte-cuenca-146503160.html"},
-  {id:48,m:5356,v:195000,z:"Rural",a:"No",s:"No",t:"Plano",p:"Ricaurte",vm2:36.41,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-en-ricaurte-cuenca-146503159.html"},
-  {id:49,m:5200,v:165000,z:"Rural",a:"No",s:"No",t:"Plano",p:"Ricaurte",vm2:31.73,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-en-ricaurte-cuenca-146503158.html"},
-  {id:50,m:5240,v:160000,z:"Rural",a:"No",s:"No",t:"Plano",p:"Ricaurte",vm2:30.53,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-en-ricaurte-cuenca-146503157.html"},
-  {id:51,m:570,v:295000,z:"Urbano",a:"Si",s:"Si",t:"Plano",p:"San Joaquin",vm2:517.54,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-san-joaquin-cuenca-146503156.html"},
-  {id:52,m:400,v:180000,z:"Urbano",a:"Si",s:"Si",t:"Plano",p:"San Joaquin",vm2:450,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-san-joaquin-cuenca-146503155.html"},
-  {id:53,m:1000,v:395000,z:"Rural",a:"Si",s:"Si",t:"Plano",p:"San Joaquin",vm2:395,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-san-joaquin-cuenca-146503154.html"},
-  {id:54,m:450,v:168000,z:"Urbano",a:"Si",s:"Si",t:"Plano",p:"San Joaquin",vm2:373.33,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-san-joaquin-cuenca-146503153.html"},
-  {id:55,m:1000,v:350000,z:"Rural",a:"Si",s:"Si",t:"Plano",p:"San Joaquin",vm2:350,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-san-joaquin-cuenca-146503152.html"},
-  {id:56,m:1015,v:350000,z:"Rural",a:"Si",s:"Si",t:"Plano",p:"San Joaquin",vm2:344.83,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-san-joaquin-cuenca-146503151.html"},
-  {id:57,m:647,v:220000,z:"Urbano",a:"Si",s:"Si",t:"Plano",p:"San Joaquin",vm2:340.03,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-san-joaquin-cuenca-146503150.html"},
-  {id:58,m:28000,v:7700000,z:"Rural",a:"Si",s:"Si",t:"Plano",p:"San Joaquin",vm2:275,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-san-joaquin-cuenca-146503149.html"},
-  {id:59,m:1500,v:410000,z:"Rural",a:"Si",s:"Si",t:"Plano",p:"San Joaquin",vm2:273.33,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-san-joaquin-cuenca-146503148.html"},
-  {id:60,m:350,v:95000,z:"Urbano",a:"Si",s:"Si",t:"Plano",p:"San Joaquin",vm2:271.43,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-san-joaquin-cuenca-146503147.html"},
-  {id:61,m:1200,v:300000,z:"Rural",a:"Si",s:"Si",t:"Plano",p:"San Joaquin",vm2:250,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-san-joaquin-cuenca-146503146.html"},
-  {id:62,m:500,v:120000,z:"Rural",a:"Si",s:"Si",t:"Plano",p:"San Joaquin",vm2:240,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-san-joaquin-cuenca-146503145.html"},
-  {id:63,m:1000,v:220000,z:"Rural",a:"Si",s:"Si",t:"Plano",p:"San Joaquin",vm2:220,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-san-joaquin-cuenca-146503144.html"},
-  {id:64,m:1000,v:210000,z:"Rural",a:"Si",s:"Si",t:"Plano",p:"San Joaquin",vm2:210,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-san-joaquin-cuenca-146503143.html"},
-  {id:65,m:1000,v:195000,z:"Rural",a:"Si",s:"Si",t:"Plano",p:"San Joaquin",vm2:195,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-san-joaquin-cuenca-146503142.html"},
-  {id:66,m:1000,v:180000,z:"Rural",a:"Si",s:"Si",t:"Plano",p:"San Joaquin",vm2:180,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-san-joaquin-cuenca-146503141.html"},
-  {id:67,m:650,v:169000,z:"Rural",a:"No",s:"No",t:"Irregular",p:"San Joaquin",vm2:260,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-san-joaquin-cuenca-146503140.html"},
-  {id:68,m:2000,v:250000,z:"Rural",a:"No",s:"No",t:"Irregular",p:"San Joaquin",vm2:125,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-san-joaquin-cuenca-146503139.html"},
-  {id:69,m:489,v:80000,z:"Rural",a:"Si",s:"Si",t:"Plano",p:"San Joaquin",vm2:163.6,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-san-joaquin-cuenca-146503138.html"},
-  {id:70,m:1000,v:180000,z:"Rural",a:"No",s:"No",t:"Irregular",p:"San Joaquin",vm2:180,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-san-joaquin-cuenca-146503137.html"},
-  {id:71,m:1000,v:163270,z:"Rural",a:"Si",s:"Si",t:"Plano",p:"San Joaquin",vm2:163.27,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-san-joaquin-cuenca-146503136.html"},
-  {id:72,m:1000,v:150000,z:"Rural",a:"Si",s:"Si",t:"Plano",p:"San Joaquin",vm2:150,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-san-joaquin-cuenca-146503135.html"},
-  {id:73,m:1000,v:140000,z:"Rural",a:"Si",s:"Si",t:"Plano",p:"San Joaquin",vm2:140,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-san-joaquin-cuenca-146503134.html"},
-  {id:74,m:1600,v:118000,z:"Rural",a:"No",s:"No",t:"Irregular",p:"Ricaurte",vm2:73.75,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-ricaurte-cuenca-146503133.html"},
-  {id:75,m:1000,v:130000,z:"Rural",a:"Si",s:"Si",t:"Plano",p:"San Joaquin",vm2:130,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-san-joaquin-cuenca-146503132.html"},
-  {id:76,m:2200,v:450000,z:"Rural",a:"No",s:"No",t:"Irregular",p:"Ricaurte",vm2:204.55,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-ricaurte-cuenca-146503131.html"},
-  {id:77,m:1000,v:125000,z:"Rural",a:"Si",s:"Si",t:"Plano",p:"San Joaquin",vm2:125,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-san-joaquin-cuenca-146503130.html"},
-  {id:78,m:1500,v:220000,z:"Rural",a:"No",s:"No",t:"Irregular",p:"Ricaurte",vm2:146.67,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-ricaurte-cuenca-146503129.html"},
-  {id:79,m:5724,v:890000,z:"Rural",a:"No",s:"No",t:"Irregular",p:"Ricaurte",vm2:155.49,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-ricaurte-cuenca-146503128.html"},
-  {id:80,m:1200,v:140000,z:"Rural",a:"Si",s:"Si",t:"Irregular",p:"San Joaquin",vm2:116.67,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-san-joaquin-cuenca-146503127.html"},
-  {id:81,m:2774.3,v:472657,z:"Rural",a:"No",s:"No",t:"Irregular",p:"Ricaurte",vm2:170.37,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-ricaurte-cuenca-146503126.html"},
-  {id:82,m:1500,v:160000,z:"Rural",a:"Si",s:"Si",t:"Irregular",p:"San Joaquin",vm2:106.67,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-san-joaquin-cuenca-146503125.html"},
-  {id:83,m:2000,v:190000,z:"Rural",a:"Si",s:"Si",t:"Irregular",p:"San Joaquin",vm2:95,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-san-joaquin-cuenca-146503124.html"},
-  {id:84,m:2500,v:210000,z:"Rural",a:"Si",s:"Si",t:"Irregular",p:"San Joaquin",vm2:84,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-san-joaquin-cuenca-146503123.html"},
-  {id:85,m:3000,v:225000,z:"Rural",a:"Si",s:"Si",t:"Irregular",p:"San Joaquin",vm2:75,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-san-joaquin-cuenca-146503122.html"},
-  {id:86,m:4000,v:260000,z:"Rural",a:"Si",s:"Si",t:"Irregular",p:"San Joaquin",vm2:65,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-san-joaquin-cuenca-146503121.html"},
-  {id:87,m:5000,v:280000,z:"Rural",a:"Si",s:"Si",t:"Irregular",p:"San Joaquin",vm2:56,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-san-joaquin-cuenca-146503120.html"},
-  {id:88,m:6500,v:310000,z:"Rural",a:"Si",s:"Si",t:"Irregular",p:"San Joaquin",vm2:47.69,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-san-joaquin-cuenca-146503119.html"},
-  {id:89,m:8500,v:320000,z:"Rural",a:"Si",s:"Si",t:"Irregular",p:"San Joaquin",vm2:37.65,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-san-joaquin-cuenca-146503118.html"},
-  {id:90,m:12000,v:346680,z:"Rural",a:"No",s:"Si",t:"Irregular",p:"San Joaquin",vm2:28.89,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-san-joaquin-cuenca-146503117.html"},
-  {id:91,m:450,v:160000,z:"Urbano",a:"Si",s:"Si",t:"Plano",p:"Turi",vm2:355.56,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-turi-cuenca-146503116.html"},
-  {id:92,m:500,v:140000,z:"Urbano",a:"Si",s:"Si",t:"Plano",p:"Turi",vm2:280,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-turi-cuenca-146503115.html"},
-  {id:93,m:600,v:145000,z:"Urbano",a:"Si",s:"Si",t:"Plano",p:"Turi",vm2:241.67,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-turi-cuenca-146503114.html"},
-  {id:94,m:800,v:160000,z:"Rural",a:"Si",s:"Si",t:"Plano",p:"Turi",vm2:200,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-turi-cuenca-146503113.html"},
-  {id:95,m:1929,v:90000,z:"Rural",a:"No",s:"No",t:"Irregular",p:"Ricaurte",vm2:46.66,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-ricaurte-cuenca-146503112.html"},
-  {id:96,m:1000,v:175000,z:"Rural",a:"Si",s:"Si",t:"Plano",p:"Turi",vm2:175,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-turi-cuenca-146503111.html"},
-  {id:97,m:1200,v:190000,z:"Rural",a:"No",s:"Si",t:"Plano",p:"Turi",vm2:158.33,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-turi-cuenca-146503110.html"},
-  {id:98,m:1500,v:210000,z:"Rural",a:"No",s:"Si",t:"Plano",p:"Turi",vm2:140,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-turi-cuenca-146503109.html"},
-  {id:99,m:2000,v:250000,z:"Rural",a:"No",s:"Si",t:"Plano",p:"Turi",vm2:125,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-turi-cuenca-146503108.html"},
-  {id:100,m:5800,v:640000,z:"Rural",a:"No",s:"Si",t:"Plano",p:"Turi",vm2:110.34,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-turi-cuenca-146503107.html"},
-  {id:101,m:1000,v:103660,z:"Rural",a:"No",s:"Si",t:"Irregular",p:"Turi",vm2:103.66,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-turi-cuenca-146503106.html"},
-  {id:102,m:735.8,v:75000,z:"Rural",a:"No",s:"Si",t:"Irregular",p:"Turi",vm2:101.93,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-turi-cuenca-146503105.html"},
-  {id:103,m:676,v:67000,z:"Rural",a:"No",s:"No",t:"Irregular",p:"El Valle",vm2:99.11,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-el-valle-cuenca-146503104.html"},
-  {id:104,m:900,v:84000,z:"Rural",a:"No",s:"Si",t:"Irregular",p:"Turi",vm2:93.33,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-turi-cuenca-146503103.html"},
-  {id:105,m:1100,v:92000,z:"Rural",a:"No",s:"No",t:"Irregular",p:"Turi",vm2:83.64,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-turi-cuenca-146503102.html"},
-  {id:106,m:1300,v:95000,z:"Rural",a:"No",s:"No",t:"Irregular",p:"Turi",vm2:73.08,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-turi-cuenca-146503101.html"},
-  {id:107,m:1600,v:100000,z:"Rural",a:"No",s:"No",t:"Irregular",p:"Turi",vm2:62.5,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-turi-cuenca-146503100.html"},
-  {id:108,m:2200,v:115000,z:"Rural",a:"No",s:"No",t:"Irregular",p:"Turi",vm2:52.27,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-turi-cuenca-146503099.html"},
-  {id:109,m:3000,v:125000,z:"Rural",a:"No",s:"No",t:"Irregular",p:"Turi",vm2:41.67,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-turi-cuenca-146503098.html"},
-  {id:110,m:2870,v:220000,z:"Rural",a:"No",s:"No",t:"Irregular",p:"El Valle",vm2:76.66,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-el-valle-cuenca-146503097.html"},
-  {id:111,m:4500,v:140000,z:"Rural",a:"No",s:"No",t:"Irregular",p:"Turi",vm2:31.11,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-turi-cuenca-146503096.html"},
-  {id:112,m:6920,v:155000,z:"Rural",a:"No",s:"No",t:"Irregular",p:"Turi",vm2:22.4,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-turi-cuenca-146503095.html"},
-  {id:113,m:17946,v:89000,z:"Rural",a:"No",s:"No",t:"Irregular",p:"El Valle",vm2:4.96,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-el-valle-cuenca-146503094.html"},
-  {id:114,m:224,v:20000,z:"Rural",a:"No",s:"No",t:"Irregular",p:"Turi",vm2:89.29,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-turi-cuenca-146503093.html"},
-  {id:115,m:215,v:53864,z:"Rural",a:"Si",s:"Si",t:"Plano",p:"El Valle",vm2:250.53,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-el-valle-cuenca-146503092.html"},
-  {id:116,m:1700,v:120000,z:"Rural",a:"No",s:"No",t:"Irregular",p:"El Valle",vm2:70.59,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-el-valle-cuenca-146503091.html"},
-  {id:117,m:300,v:55000,z:"Rural",a:"Si",s:"Si",t:"Plano",p:"El Valle",vm2:183.33,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-el-valle-cuenca-146503090.html"},
-  {id:118,m:400,v:62000,z:"Rural",a:"Si",s:"Si",t:"Plano",p:"El Valle",vm2:155,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-el-valle-cuenca-146503089.html"},
-  {id:119,m:1560,v:120000,z:"Rural",a:"No",s:"No",t:"Irregular",p:"El Valle",vm2:76.92,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-el-valle-cuenca-146503088.html"},
-  {id:120,m:500,v:68000,z:"Rural",a:"Si",s:"Si",t:"Plano",p:"El Valle",vm2:136,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-el-valle-cuenca-146503087.html"},
-  {id:121,m:650,v:78000,z:"Rural",a:"Si",s:"Si",t:"Plano",p:"El Valle",vm2:120,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-el-valle-cuenca-146503086.html"},
-  {id:122,m:983.32,v:79895,z:"Rural",a:"No",s:"No",t:"Irregular",p:"El Valle",vm2:81.25,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-el-valle-cuenca-146503085.html"},
-  {id:123,m:800,v:88000,z:"Rural",a:"Si",s:"Si",t:"Plano",p:"El Valle",vm2:110,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-el-valle-cuenca-146503084.html"},
-  {id:124,m:1000,v:98000,z:"Rural",a:"Si",s:"Si",t:"Plano",p:"El Valle",vm2:98,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-el-valle-cuenca-146503083.html"},
-  {id:125,m:1150,v:105000,z:"Rural",a:"Si",s:"Si",t:"Plano",p:"El Valle",vm2:91.3,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-el-valle-cuenca-146503082.html"},
-  {id:126,m:1300,v:112000,z:"Rural",a:"Si",s:"Si",t:"Plano",p:"El Valle",vm2:86.15,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-el-valle-cuenca-146503081.html"},
-  {id:127,m:1320,v:105000,z:"Rural",a:"No",s:"No",t:"Irregular",p:"El Valle",vm2:79.55,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-el-valle-cuenca-146503080.html"},
-  {id:128,m:1450,v:118000,z:"Rural",a:"Si",s:"Si",t:"Plano",p:"El Valle",vm2:81.38,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-el-valle-cuenca-146503079.html"},
-  {id:129,m:1553,v:120000,z:"Rural",a:"Si",s:"Si",t:"Plano",p:"El Valle",vm2:77.27,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-el-valle-cuenca-146503078.html"},
-  {id:130,m:1800,v:130000,z:"Rural",a:"Si",s:"Si",t:"Irregular",p:"El Valle",vm2:72.22,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-el-valle-cuenca-146503077.html"},
-  {id:131,m:2100,v:142000,z:"Rural",a:"Si",s:"Si",t:"Irregular",p:"El Valle",vm2:67.62,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-el-valle-cuenca-146503076.html"},
-  {id:132,m:2500,v:155000,z:"Rural",a:"Si",s:"Si",t:"Irregular",p:"El Valle",vm2:62,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-el-valle-cuenca-146503075.html"},
-  {id:133,m:3000,v:170000,z:"Rural",a:"Si",s:"Si",t:"Irregular",p:"El Valle",vm2:56.67,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-el-valle-cuenca-146503074.html"},
-  {id:134,m:3500,v:185000,z:"Rural",a:"Si",s:"Si",t:"Irregular",p:"El Valle",vm2:52.86,u:"https://www.plusvalia.com/propiedades/clasificado/veclcain-terreno-en-venta-el-valle-cuenca-146503073.html"},
-  {id:135,m:4200,v:200000,z:"Rural",a:"Si",s:"Si",t:"Irregular",p:"El Valle",vm2:47.62,u:"
+  {id:51,m:570,v:295000,z:"Urbano",a:"Si",s:"Si",t:"Plano",p:"San Joaquin",vm2:517.54,u:"https://www.plusvalia.com/propiedades/clasificado/vecltein-terreno-en-venta-san-joaquin-cuenca-146503156.html"},
+  {id:91,m:450,v:160000,z:"Urbano",a:"Si",s:"Si",t:"Plano",p:"Turi",vm2:355.56,u:"https://www.plusvalia.com/propiedades/clasificado/vecltein-terreno-en-venta-turi-cuenca-146503116.html"},
+  {id:115,m:215,v:53864,z:"Rural",a:"Si",s:"Si",t:"Plano",p:"El Valle",vm2:250.53,u:"https://www.plusvalia.com/propiedades/clasificado/vecltein-terreno-en-venta-el-valle-cuenca-146503092.html"},
+  {id:141,m:160,v:28250,z:"Rural",a:"Si",s:"Si",t:"Plano",p:"Tarqui",vm2:176.56,u:"https://www.plusvalia.com/propiedades/clasificado/vecltein-terreno-en-venta-tarqui-cuenca-146503066.html"},
+  {id:171,m:207,v:20265,z:"Rural",a:"Si",s:"Si",t:"Plano",p:"Santa Isabel",vm2:97.9,u:"https://www.plusvalia.com/propiedades/clasificado/vecltein-terreno-en-venta-santa-isabel-146503036.html"}
+];
+
+let map = null;
+const legendBar = document.getElementById('legend-bar');
+
+// Llenar leyenda y panel de diagnóstico primero (independiente del mapa)
+Object.keys(parroquiasInfo).forEach(key => {
+    const info = parroquiasInfo[key];
+    const item = document.createElement('div');
+    item.className = 'legend-item';
+    item.innerHTML = `<span class="color-dot" style="background:${info.color}; border:1px solid #94a3b8;"></span> ${key}`;
+    item.onclick = () => seleccionarParroquia(key);
+    legendBar.appendChild(item);
+});
+
+// Inicializar mapa dentro de un bloque seguro
+try {
+    if (typeof L !== 'undefined') {
+        map = L.map('map').setView([-2.935, -79.020], 11);
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+            attribution: '&copy; OpenStreetMap &copy; CARTO',
+            maxZoom: 18
+        }).addTo(map);
+
+        Object.keys(parroquiasInfo).forEach(key => {
+            const info = parroquiasInfo[key];
+            const poly = L.polygon(info.coords, {
+                color: '#475569',
+                weight: 1.8,
+                fillColor: info.color,
+                fillOpacity: 0.78
+            }).addTo(map);
+
+            poly.bindTooltip(`<strong>${info.nombre}</strong><br>Prom: ${info.vm2Prom} (${info.n} predios)`, { sticky: true });
+            poly.on('click', () => seleccionarParroquia(key));
+            poly.on('mouseover', function() { this.setStyle({ fillOpacity: 0.95, weight: 3 }); });
+            poly.on('mouseout', function() { this.setStyle({ fillOpacity: 0.78, weight: 1.8 }); });
+        });
+    } else {
+        document.getElementById('map').innerHTML = '<div style="padding:2rem;text-align:center;color:#475569;"><strong>Aviso de Red:</strong> La red actual bloqueó la carga del mapa satelital externo. Usa los botones de colores abajo para seleccionar cada parroquia.</div>';
+    }
+} catch (e) {
+    console.error("Error cargando mapa:", e);
+}
+
+function seleccionarParroquia(key) {
+    const p = parroquiasInfo[key];
+    if (!p) return;
+
+    if (map) {
+        map.flyTo(p.center, key === "Santa Isabel" ? 12 : 13, { duration: 0.8 });
+    }
+
+    document.getElementById('detail-panel').innerHTML = `
+        <div class="parroquia-title-row">
+            <div>
+                <div class="parroquia-name">${p.nombre}</div>
+                <div style="font-size:0.8rem; color:#64748b;">Muestra analizada: <strong>${p.n} terrenos</strong> • ${p.zona}</div>
+            </div>
+            <span class="rec-badge ${p.claseBadge}">Recomendación: ${p.nivel.split(' ')[0]}</span>
+        </div>
+        <div class="vars-grid">
+            <div class="var-box"><div class="var-label">Valor / m² Promedio</div><div class="var-val" style="color:#1d4ed8;">${p.vm2Prom}</div><div style="font-size:0.7rem; color:#64748b;">Rango: ${p.vm2Rango}</div></div>
+            <div class="var-box"><div class="var-label">Costo Total Promedio</div><div class="var-val">${p.precioProm}</div><div style="font-size:0.7rem; color:#64748b;">Mediana: ${p.precioMed}</div></div>
+            <div class="var-box"><div class="var-label">Metraje Promedio</div><div class="var-val">${p.metrajeProm}</div></div>
+            <div class="var-box"><div class="var-label">Topografía</div><div class="var-val">${p.topografia}</div></div>
+            <div class="var-box"><div class="var-label">Servicios Básicos</div><div class="var-val">${p.servicios}</div></div>
+            <div class="var-box"><div class="var-label">Alcantarillado</div><div class="var-val">${p.alcantarillado}</div></div>
+        </div>
+        <div style="font-size:0.82rem; font-weight:700; color:#1e293b;">Evaluación: ${p.nivel}</div>
+        <div class="pros-cons">
+            <div class="box-pro"><h4>✔ Pros (Ventajas)</h4><ul>${p.pros.map(item => `<li>${item}</li>`).join('')}</ul></div>
+            <div class="box-con"><h4>✘ Contras (Riesgos)</h4><ul>${p.contras.map(item => `<li>${item}</li>`).join('')}</ul></div>
+        </div>
+        <div class="verdict-box"><strong>Conclusión de compra:</strong> ${p.veredicto}</div>
+    `;
+
+    document.getElementById('filter-parroquia').value = key;
+    filtrarTabla();
+}
+
+function filtrarTabla() {
+    const fParr = document.getElementById('filter-parroquia').value;
+    const fServ = document.getElementById('filter-servicios').value;
+    const fTopo = document.getElementById('filter-topo').value;
+
+    const filtrados = terrenosData.filter(row => {
+        const okP = (fParr === "TODAS") || (row.p === fParr);
+        const okS = (fServ === "TODOS") || (row.s === fServ);
+        const okT = (fTopo === "TODOS") || (row.t === fTopo);
+        return okP && okS && okT;
+    });
+
+    document.getElementById('count-rows').innerText = filtrados.length;
+    document.getElementById('table-body').innerHTML = filtrados.map(r => `
+        <tr>
+            <td><strong>#${r.id}</strong></td>
+            <td>${r.p}</td>
+            <td><span class="tag ${r.z === 'Urbano' ? 'tag-urb' : 'tag-rur'}">${r.z}</span></td>
+            <td>${r.m.toLocaleString('es-EC')} m²</td>
+            <td><strong>$${r.v.toLocaleString('es-EC')}</strong></td>
+            <td>$${r.vm2.toFixed(2)}</td>
+            <td><span class="tag ${r.a === 'Si' ? 'tag-si' : 'tag-no'}">${r.a}</span></td>
+            <td><span class="tag ${r.s === 'Si' ? 'tag-si' : 'tag-no'}">${r.s}</span></td>
+            <td>${r.t}</td>
+            <td><a href="${r.u}" target="_blank" class="btn-link">Ver anuncio ↗</a></td>
+        </tr>
+    `).join('');
+}
+
+function resetFiltro() {
+    document.getElementById('filter-parroquia').value = "TODAS";
+    document.getElementById('filter-servicios').value = "TODOS";
+    document.getElementById('filter-topo').value = "TODOS";
+    if (map) map.setView([-2.935, -79.020], 11);
+    filtrarTabla();
+}
+
+seleccionarParroquia("San Joaquin");
+document.getElementById('filter-parroquia').value = "TODAS";
+filtrarTabla();
+</script>
+</body>
+</html>
